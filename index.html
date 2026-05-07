@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Justice-Centered K–16+ Health Sciences Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --coral-50: #FAECE7; --coral-400: #D85A30; --coral-600: #993C1D; --coral-800: #712B13;
+    --blue-50: #E6F1FB; --blue-400: #378ADD; --blue-600: #185FA5; --blue-800: #0C447C;
+    --teal-50: #E1F5EE; --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041;
+    --purple-50: #EEEDFE; --purple-400: #7F77DD; --purple-600: #534AB7; --purple-800: #3C3489;
+    --green-50: #EAF3DE; --green-400: #639922; --green-600: #3B6D11; --green-800: #27500A;
+    --gray-50: #F1EFE8; --gray-200: #B4B2A9; --gray-600: #5F5E5A; --gray-800: #444441;
+    --ink: #1a1a18;
+    --paper: #faf9f6;
+    --rule: rgba(26,26,24,0.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 400;
+    line-height: 1.2;
+    max-width: 600px;
+  }
+
+  header p {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 100px);
+  }
+
+  .diagram-scroll {
+    flex: 1;
+    overflow-x: auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  .diagram-scroll svg {
+    display: block;
+    min-width: 660px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Side panel */
+  .panel {
+    width: 0;
+    overflow: hidden;
+    transition: width 0.35s cubic-bezier(0.4,0,0.2,1);
+    background: white;
+    border-left: 1px solid var(--rule);
+    flex-shrink: 0;
+  }
+  .panel.open {
+    width: 340px;
+  }
+
+  .panel-inner {
+    width: 340px;
+    padding: 2rem 1.75rem;
+    opacity: 0;
+    transition: opacity 0.2s 0.15s;
+  }
+  .panel.open .panel-inner {
+    opacity: 1;
+  }
+
+  .panel-tier {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .panel h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+  }
+
+  .panel-body {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--gray-600);
+  }
+
+  .panel-body p { margin-bottom: 0.85rem; }
+  .panel-body p:last-child { margin-bottom: 0; }
+
+  .panel-body strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .detail-item {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--gray-600);
+  }
+
+  .detail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+  }
+
+  .cost-pill {
+    display: inline-block;
+    background: var(--gray-50);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    padding: 0.25rem 0.75rem;
+    margin-top: 1rem;
+    font-weight: 500;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: white;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-600);
+    transition: background 0.15s;
+    z-index: 10;
+  }
+  .close-btn:hover { background: var(--gray-50); }
+
+  .panel-wrap {
+    position: relative;
+  }
+
+  /* SVG node interaction */
+  .node {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .node:hover { opacity: 0.82; }
+  .node.active rect, .node.active ellipse {
+    stroke-width: 2px !important;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.78rem;
+    color: var(--gray-600);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--gray-200);
+    padding: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media print {
+    .panel { display: none; }
+    header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Justice-Centered K–16+ Health Sciences Pipeline</h1>
+    <p style="margin-top:0.4rem">Dr. McCollum · SJSU CDS · Unlimited funding vision</p>
+  </div>
+  <p>Click any node to explore</p>
+</header>
+
+<div class="layout">
+  <div class="diagram-scroll">
+    <p class="hint">Click any program box to open details →</p>
+    <svg viewBox="0 0 680 1460" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Justice-Centered K–16+ Health Sciences Pipeline</title>
+      <desc>A full vertical pipeline from high school through graduate school, including intensive HS engagement, bridge programs, scholarship pathway, undergraduate and graduate tiers.</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Stage rail labels -->
+      <rect x="18" y="88" width="8" height="338" rx="4" fill="#D85A30" opacity="0.7"/>
+      <rect x="18" y="446" width="8" height="158" rx="4" fill="#378ADD" opacity="0.7"/>
+      <rect x="18" y="624" width="8" height="230" rx="4" fill="#1D9E75" opacity="0.7"/>
+      <rect x="18" y="874" width="8" height="490" rx="4" fill="#7F77DD" opacity="0.7"/>
+
+      <!-- Title bar -->
+      <rect x="36" y="20" width="628" height="52" rx="8" fill="none" stroke="rgba(26,26,24,0.15)" stroke-width="0.5"/>
+      <text font-family="'DM Serif Display', serif" font-size="15" font-weight="400" fill="#1a1a18" x="350" y="42" text-anchor="middle" dominant-baseline="central">Justice-Centered K–16+ Health Sciences Pipeline</text>
+      <text font-family="'DM Sans', sans-serif" font-size="11" fill="#888780" x="350" y="62" text-anchor="middle" dominant-baseline="central">SJSU CDS · Community Cultural Wealth framework · Yosso, Moll, Solórzano</text>
+
+      <!-- HS section header -->
+      <text font-family="'DM Sans', sans-serif" font-size="10" fill="#888780" letter-spacing="2" x="350" y="84" text-anchor="middle">HIGH SCHOOL PROGRAMS</text>
+
+      <!-- HS Tier 1 left -->
+      <g class="node" id="node-innov" onclick="showPanel('innov')">
+        <rect x="36" y="92" width="288" height="88" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="180" y="116" text-anchor="middle" dominant-baseline="central">Innovative challenges</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="180" y="136" text-anchor="middle" dominant-baseline="central">Real problems from working pros</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="180" y="152" text-anchor="middle" dominant-baseline="central">Prototype funding + $1K awards</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="180" y="168" text-anchor="middle" dominant-baseline="central">Award ceremony → SJSU mini-grants</text>
+      </g>
+
+      <!-- HS Tier 1 right -->
+      <g class="node" id="node-psa" onclick="showPanel('psa')">
+        <rect x="356" y="92" width="288" height="88" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="500" y="116" text-anchor="middle" dominant-baseline="central">PSA in-school mentorship</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="500" y="136" text-anchor="middle" dominant-baseline="central">UG students teach in HS</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="500" y="152" text-anchor="middle" dominant-baseline="central">SW, PH, CDS, KIN, CHAD</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="500" y="168" text-anchor="middle" dominant-baseline="central">UG paid as RAs (hourly)</text>
+      </g>
+
+      <!-- Arrows Tier 1 → 2 -->
+      <line x1="180" y1="180" x2="180" y2="204" stroke="#D85A30" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="500" y1="180" x2="500" y2="204" stroke="#D85A30" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- HS Tier 2: intensive nodes -->
+      <g class="node" id="node-shadow" onclick="showPanel('shadow')">
+        <rect x="36" y="204" width="180" height="80" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="126" y="228" text-anchor="middle" dominant-baseline="central">Shadow days</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="126" y="248" text-anchor="middle" dominant-baseline="central">Clinical site visits</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="126" y="264" text-anchor="middle" dominant-baseline="central">Healthcare exposure</text>
+      </g>
+
+      <g class="node" id="node-summer" onclick="showPanel('summer')">
+        <rect x="250" y="204" width="174" height="80" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="337" y="228" text-anchor="middle" dominant-baseline="central">Summer bridge</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="337" y="248" text-anchor="middle" dominant-baseline="central">Multi-week immersion</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="337" y="264" text-anchor="middle" dominant-baseline="central">SJSU campus + clinics</text>
+      </g>
+
+      <g class="node" id="node-family" onclick="showPanel('family')">
+        <rect x="458" y="204" width="186" height="80" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="551" y="224" text-anchor="middle" dominant-baseline="central">Family engagement nights</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="551" y="244" text-anchor="middle" dominant-baseline="central">Caregivers + community</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="551" y="260" text-anchor="middle" dominant-baseline="central">Bilingual, culturally affirming</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="551" y="276" text-anchor="middle" dominant-baseline="central">Demystify healthcare careers</text>
+      </g>
+
+      <!-- Tier 2 → Tier 3 -->
+      <line x1="126" y1="284" x2="126" y2="308" stroke="#D85A30" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="337" y1="284" x2="337" y2="308" stroke="#D85A30" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="551" y1="284" x2="551" y2="308" stroke="#D85A30" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- HS Tier 3 -->
+      <g class="node" id="node-tours" onclick="showPanel('tours')">
+        <rect x="36" y="308" width="288" height="80" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="180" y="332" text-anchor="middle" dominant-baseline="central">SJSU college tours</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="180" y="352" text-anchor="middle" dominant-baseline="central">CDS dept, clinic, campus life</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="180" y="368" text-anchor="middle" dominant-baseline="central">Meet current UG + grad students</text>
+      </g>
+
+      <g class="node" id="node-pathway" onclick="showPanel('pathway')">
+        <rect x="356" y="308" width="288" height="80" rx="8" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#712B13" x="500" y="328" text-anchor="middle" dominant-baseline="central">Healthcare pathway connections</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="500" y="348" text-anchor="middle" dominant-baseline="central">K-16 Collaborative + clinic partners</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#993C1D" x="500" y="364" text-anchor="middle" dominant-baseline="central">SLP, OT, SW, PH career mapping</text>
+      </g>
+
+      <!-- HS → Bridge -->
+      <line x1="180" y1="388" x2="180" y2="420" stroke="#993C1D" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <line x1="500" y1="388" x2="500" y2="420" stroke="#993C1D" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <path d="M180 410 L350 410 L350 420" fill="none" stroke="#993C1D" stroke-width="1" stroke-dasharray="3 3"/>
+      <path d="M500 410 L350 410" fill="none" stroke="#993C1D" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <!-- Bridge header -->
+      <text font-family="'DM Sans', sans-serif" font-size="10" fill="#888780" letter-spacing="2" x="350" y="416" text-anchor="middle">BRIDGE PROGRAMS</text>
+
+      <!-- Bridge nodes -->
+      <g class="node" id="node-precollege" onclick="showPanel('precollege')">
+        <rect x="36" y="424" width="288" height="96" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#0C447C" x="180" y="448" text-anchor="middle" dominant-baseline="central">Pre-college bridge program</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="180" y="468" text-anchor="middle" dominant-baseline="central">Post-HS, pre-enrollment summer</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="180" y="484" text-anchor="middle" dominant-baseline="central">Academic prep + cohort building</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="180" y="500" text-anchor="middle" dominant-baseline="central">Pipeline completers → guaranteed admit</text>
+      </g>
+
+      <g class="node" id="node-cc" onclick="showPanel('cc')">
+        <rect x="356" y="424" width="288" height="96" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#0C447C" x="500" y="448" text-anchor="middle" dominant-baseline="central">CC transfer bridge</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="500" y="468" text-anchor="middle" dominant-baseline="central">Articulation agreements + advising</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="500" y="484" text-anchor="middle" dominant-baseline="central">Near-peer CC mentors at HS events</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="500" y="500" text-anchor="middle" dominant-baseline="central">Transfer students → Foundational Firsts</text>
+      </g>
+
+      <!-- Scholarship banner -->
+      <rect x="36" y="530" width="628" height="52" rx="8" fill="none" stroke="#185FA5" stroke-width="1" stroke-dasharray="5 3"/>
+      <text font-family="'DM Sans', sans-serif" font-size="12" font-weight="500" fill="#0C447C" x="350" y="550" text-anchor="middle" dominant-baseline="central">University scholarship ask: pipeline completer award</text>
+      <text font-family="'DM Sans', sans-serif" font-size="11" fill="#185FA5" x="350" y="568" text-anchor="middle" dominant-baseline="central">Named scholarship · guaranteed admission · non-tuition stipend for HS pipeline completers</text>
+
+      <!-- Bridge → UG -->
+      <line x1="180" y1="582" x2="180" y2="610" stroke="#185FA5" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="500" y1="582" x2="500" y2="610" stroke="#185FA5" stroke-width="1" marker-end="url(#arrow)"/>
+      <path d="M180 600 L350 600 L350 610" fill="none" stroke="#185FA5" stroke-width="1" stroke-dasharray="3 3"/>
+      <path d="M500 600 L350 600" fill="none" stroke="#185FA5" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <!-- UG header -->
+      <text font-family="'DM Sans', sans-serif" font-size="10" fill="#888780" letter-spacing="2" x="350" y="618" text-anchor="middle">UNDERGRADUATE</text>
+
+      <!-- UG nodes -->
+      <g class="node" id="node-ff" onclick="showPanel('ff')">
+        <rect x="36" y="626" width="288" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#085041" x="180" y="650" text-anchor="middle" dominant-baseline="central">Foundational Firsts (2 years)</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="180" y="670" text-anchor="middle" dominant-baseline="central">Year 1: tutoring, 2 in-person retreats</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="180" y="686" text-anchor="middle" dominant-baseline="central">Year 2: sustained cohort + leadership</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="180" y="702" text-anchor="middle" dominant-baseline="central">Participation stipends (both years)</text>
+      </g>
+
+      <g class="node" id="node-ugpay" onclick="showPanel('ugpay')">
+        <rect x="356" y="626" width="288" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#085041" x="500" y="650" text-anchor="middle" dominant-baseline="central">UG paid RA + stipend model</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="500" y="670" text-anchor="middle" dominant-baseline="central">RA (hourly): facilitation, data, events</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="500" y="686" text-anchor="middle" dominant-baseline="central">Stipend: mentoring, retreats, conf.</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="500" y="702" text-anchor="middle" dominant-baseline="central">$18–22/hr RA · $500–1,500/sem stipend</text>
+      </g>
+
+      <!-- UG → mentorship -->
+      <line x1="350" y1="722" x2="350" y2="750" stroke="#0F6E56" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <g class="node" id="node-uggrad" onclick="showPanel('uggrad')">
+        <rect x="156" y="750" width="388" height="80" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#085041" x="350" y="774" text-anchor="middle" dominant-baseline="central">UG → grad mentorship (junior year)</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="350" y="794" text-anchor="middle" dominant-baseline="central">Grad mentors paired with UG juniors entering the field</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#0F6E56" x="350" y="810" text-anchor="middle" dominant-baseline="central">Funded: kickoff, coffee meetups, CSHA / OTAC travel</text>
+      </g>
+
+      <!-- UG → Grad -->
+      <line x1="350" y1="830" x2="350" y2="858" stroke="#0F6E56" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- Grad header -->
+      <text font-family="'DM Sans', sans-serif" font-size="10" fill="#888780" letter-spacing="2" x="350" y="866" text-anchor="middle">GRADUATE</text>
+
+      <!-- Grad nodes -->
+      <g class="node" id="node-riseup" onclick="showPanel('riseup')">
+        <rect x="36" y="874" width="288" height="88" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#3C3489" x="180" y="898" text-anchor="middle" dominant-baseline="central">RISE-UP intensive (overnight)</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="180" y="918" text-anchor="middle" dominant-baseline="central">Afternoon → full next day</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="180" y="934" text-anchor="middle" dominant-baseline="central">Food + materials + housing funded</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="180" y="950" text-anchor="middle" dominant-baseline="central">Student-led check-ins ongoing</text>
+      </g>
+
+      <g class="node" id="node-ipconf" onclick="showPanel('ipconf')">
+        <rect x="356" y="874" width="288" height="88" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#3C3489" x="500" y="898" text-anchor="middle" dominant-baseline="central">Interprofessional conference</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="918" text-anchor="middle" dominant-baseline="central">Grad + professionals, case-based</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="934" text-anchor="middle" dominant-baseline="central">Minimum one overnight stay</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="950" text-anchor="middle" dominant-baseline="central">Venue, food, housing all funded</text>
+      </g>
+
+      <line x1="180" y1="962" x2="180" y2="986" stroke="#534AB7" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="500" y1="962" x2="500" y2="986" stroke="#534AB7" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <g class="node" id="node-ccw" onclick="showPanel('ccw')">
+        <rect x="36" y="986" width="288" height="96" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#27500A" x="180" y="1010" text-anchor="middle" dominant-baseline="central">CCW practitioner match</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1030" text-anchor="middle" dominant-baseline="central">Culturally + linguistically aligned</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1046" text-anchor="middle" dominant-baseline="central">Supervisors funded for PD + travel</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1062" text-anchor="middle" dominant-baseline="central">Convergence / OTAC community</text>
+      </g>
+
+      <g class="node" id="node-stipend" onclick="showPanel('stipend')">
+        <rect x="356" y="986" width="288" height="96" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#3C3489" x="500" y="1010" text-anchor="middle" dominant-baseline="central">Grad economic justice stipends</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1030" text-anchor="middle" dominant-baseline="central">Housing supplement (Bay Area)</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1046" text-anchor="middle" dominant-baseline="central">Non-tuition expense grants</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1062" text-anchor="middle" dominant-baseline="central">$5K–8K/student/year</text>
+      </g>
+
+      <line x1="180" y1="1082" x2="180" y2="1106" stroke="#3B6D11" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="500" y1="1082" x2="500" y2="1106" stroke="#534AB7" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <g class="node" id="node-ccwtrain" onclick="showPanel('ccwtrain')">
+        <rect x="36" y="1106" width="288" height="88" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#27500A" x="180" y="1130" text-anchor="middle" dominant-baseline="central">Specialized CCW trainings</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1150" text-anchor="middle" dominant-baseline="central">Language, culture, identity dev.</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1166" text-anchor="middle" dominant-baseline="central">Yosso-centered, community-led</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#3B6D11" x="180" y="1182" text-anchor="middle" dominant-baseline="central">Meet at Convergence / OTAC</text>
+      </g>
+
+      <g class="node" id="node-gradmentor" onclick="showPanel('gradmentor')">
+        <rect x="356" y="1106" width="288" height="88" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="500" fill="#3C3489" x="500" y="1130" text-anchor="middle" dominant-baseline="central">Grad mentor development</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1150" text-anchor="middle" dominant-baseline="central">Training to mentor UG juniors</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1166" text-anchor="middle" dominant-baseline="central">Stipend for mentoring participation</text>
+        <text font-family="'DM Sans', sans-serif" font-size="11" fill="#534AB7" x="500" y="1182" text-anchor="middle" dominant-baseline="central">Professional formation + identity</text>
+      </g>
+
+      <!-- Foundation bar -->
+      <line x1="350" y1="1194" x2="350" y2="1218" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+      <rect x="36" y="1218" width="628" height="64" rx="10" fill="none" stroke="rgba(26,26,24,0.15)" stroke-width="0.5"/>
+      <text font-family="'DM Sans', sans-serif" font-size="12" font-weight="500" fill="#1a1a18" x="350" y="1240" text-anchor="middle" dominant-baseline="central">Economic justice layer — woven throughout all tiers</text>
+      <text font-family="'DM Sans', sans-serif" font-size="11" fill="#888780" x="350" y="1258" text-anchor="middle" dominant-baseline="central">UG RA wages · UG stipends · Grad housing · Practitioner PD · Conference travel · Scholarships</text>
+      <text font-family="'DM Sans', sans-serif" font-size="10" fill="#B4B2A9" x="350" y="1274" text-anchor="middle" dominant-baseline="central">Theoretical anchors: Yosso (CCW) · Moll (Funds of Knowledge) · Solórzano (counterspaces) · Strayhorn (belonging)</text>
+
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch" style="background:#D85A30"></div> High school programs</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#378ADD"></div> Bridge programs</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#1D9E75"></div> Undergraduate</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#7F77DD"></div> Graduate</div>
+      <div class="legend-item"><div class="legend-swatch" style="background:#639922"></div> CCW / cultural affirm. layer</div>
+      <div class="legend-item" style="border: 1px dashed #185FA5; border-radius:3px; padding:0 0.4rem;">Dashed blue = university scholarship ask</div>
+    </div>
+  </div>
+
+  <!-- Side panel -->
+  <div class="panel" id="panel">
+    <div class="panel-wrap">
+      <button class="close-btn" onclick="closePanel()" aria-label="Close panel">✕</button>
+      <div class="panel-inner" id="panel-inner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const details = {
+  innov: {
+    tier: 'High school · Program 1',
+    title: 'Innovative challenges',
+    color: '#D85A30',
+    cost: '~$180K/year',
+    body: `<p>High school students receive real-world problems sourced directly from working professionals in SLP, OT, social work, and public health. With seed funding to prototype solutions, they develop ideas over a semester and present at a campus-hosted award ceremony.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Buses bring HS students to SJSU for the ceremony — access is built in, not assumed</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Grad students and professionals serve as reviewers — paid honoraria</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>$1,000 awards for winners; award includes a mini-grant to pursue the idea at SJSU</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Explicit pipeline into SJSU — winners are introduced to Foundational Firsts and pre-college bridge</div></div>`
+  },
+  psa: {
+    tier: 'High school · Program 2',
+    title: 'PSA in-school mentorship',
+    color: '#D85A30',
+    cost: '~$220K/year',
+    body: `<p>Undergraduate students from CDS, Social Work, Public Health, Kinesiology, and CHAD are <strong>paid as research assistants</strong> to go into high schools and teach and mentor students interested in health careers.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>UG students are hourly RAs — this is real paid work, not volunteering</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Interdisciplinary by design: HS students see the full ecosystem of health professions</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>UG mentors build professional identity and teaching skills as part of their own formation</div></div>`
+  },
+  shadow: {
+    tier: 'High school · Intensive engagement',
+    title: 'Shadow days & clinical visits',
+    color: '#D85A30',
+    cost: 'Included in HS bundle (~$30K)',
+    body: `<p>Students spend time in actual clinical settings — SLP clinics, OT facilities, community health sites — alongside practitioners. The goal is embodied exposure: a body in a room watching real work, not a YouTube video about it.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Transport funded — no student is excluded for lack of a car</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Debriefs facilitated by UG mentors after each visit</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Practitioners from culturally matched backgrounds prioritized where possible</div></div>`
+  },
+  summer: {
+    tier: 'High school · Intensive engagement',
+    title: 'Summer bridge (HS)',
+    color: '#D85A30',
+    cost: '~$80K/year',
+    body: `<p>A multi-week summer immersion program hosted at SJSU for rising seniors or recent graduates considering health professions. Students live or commute to campus, work with faculty and grad students, and begin building their professional identity.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Stipend for student participants — time is not free labor</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Academic skill-building alongside career exploration</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Completion of summer bridge is a milestone toward the pipeline completer scholarship</div></div>`
+  },
+  family: {
+    tier: 'High school · Intensive engagement',
+    title: 'Family engagement nights',
+    color: '#D85A30',
+    cost: '~$25K/year',
+    body: `<p>Caregivers, parents, grandparents, and community members are invited into the vision — not as obstacles to navigate but as integral to student success. Grounded in <em>familismo</em> and Gloria Anzaldúa's insistence that belonging is not conditional on separation from community.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Bilingual facilitation in Spanish and other community languages</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Financial aid, admissions, and pathway information demystified</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Community practitioners and SJSU alumni from similar backgrounds present</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Food provided — hospitality as structural welcome, not amenity</div></div>`
+  },
+  tours: {
+    tier: 'High school · Pipeline activation',
+    title: 'SJSU college tours',
+    color: '#D85A30',
+    cost: 'Included in HS bundle',
+    body: `<p>HS students visit the CDS department, the on-campus clinic, and campus life spaces. They meet current undergraduate and graduate students who look like them and share similar backgrounds — not admissions officers.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>UG and grad student guides are paid stipends to host</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Students see a real SLP or OT session in the clinic</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Tour is connected to the scholarship pathway — students learn what milestones to hit</div></div>`
+  },
+  pathway: {
+    tier: 'High school · Pipeline activation',
+    title: 'Healthcare pathway connections',
+    color: '#D85A30',
+    cost: 'Embedded in K-16 Collaborative',
+    body: `<p>Through the South Bay Region K-16 Collaborative, HS students are connected to structured career pathways in SLP, OT, Social Work, and Public Health. This is the infrastructure layer that makes the pipeline legible as a system.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Career mapping showing each profession's educational requirements, timeline, and earning potential</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Connections to SJSU advisors and department faculty at the HS level</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#D85A30"></div><div>Coordination with HS counselors to embed pathway planning in existing coursework</div></div>`
+  },
+  precollege: {
+    tier: 'Bridge · Pre-enrollment',
+    title: 'Pre-college bridge program',
+    color: '#185FA5',
+    cost: '~$120K/year',
+    body: `<p>For students arriving from the HS pipeline directly to SJSU. This summer program — held the summer before their first semester — builds the cohort, closes academic preparation gaps, and activates the scholarship award for pipeline completers.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Academic skill-building: writing, study strategies, time management</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Cohort identity built before the first day of class</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Guaranteed admission formalized at bridge completion — not provisional, not conditional</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Named scholarship disbursed: covers non-tuition costs in Year 1</div></div>`
+  },
+  cc: {
+    tier: 'Bridge · Community college',
+    title: 'CC transfer bridge',
+    color: '#185FA5',
+    cost: '~$60K/year',
+    body: `<p>Community college is not a lesser path — it is a distinct and structurally important entry point, particularly for first-generation, working, and parenting students. This bridge treats CC students as assets arriving with experience, not deficits to remediate.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Articulation agreements developed with local CCs for CDS-pathway courses</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>CC near-peer mentors participate in HS events — they model a viable path</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Transfer students onboard directly into Foundational Firsts Year 1 or 2</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#185FA5"></div><div>Transfer advising funded — students have a dedicated advisor, not a shared queue</div></div>`
+  },
+  ff: {
+    tier: 'Undergraduate · Year 1–2',
+    title: 'Foundational Firsts',
+    color: '#0F6E56',
+    cost: '~$300K/year (cohort of 30)',
+    body: `<p>A two-year intensive cohort program for underrepresented students in CDS. Year 1 is a pour-in year — the program invests heavily in students before asking anything of them. Year 2 builds on that foundation with peer leadership and sustained community.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Year 1: tutoring support, 2 in-person retreats with food and housing, online community gatherings</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Year 2: student-led cohort, leadership development, conference access</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Participation stipends both years — $1,500/semester per student</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Grounded in Solórzano's counterspaces and Strayhorn's sense of belonging research</div></div>`
+  },
+  ugpay: {
+    tier: 'Undergraduate · Compensation model',
+    title: 'UG paid RA + stipend model',
+    color: '#0F6E56',
+    cost: 'Embedded across programs',
+    body: `<p>Two-track compensation that distinguishes employment from fellowship — both are real, both are valued, neither exploits student labor under the guise of professional development.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div><strong>RA (hourly, $18–22/hr):</strong> facilitating modules, data collection, event coordination, curriculum co-design</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div><strong>Stipend ($500–1,500/semester):</strong> mentoring relationships, retreats, conference attendance</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Students can hold both roles simultaneously if activities are clearly distinct and documented</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Role agreements prevent audit risk and make student contributions legible and valued</div></div>`
+  },
+  uggrad: {
+    tier: 'Undergraduate → Graduate transition',
+    title: 'UG → grad mentorship',
+    color: '#0F6E56',
+    cost: '~$80K/year',
+    body: `<p>Junior-year undergraduates who are considering graduate school are paired with graduate student mentors across the academic year. The relationship is real and funded — not aspirational.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Kickoff event with food, relationship-building, and goal-setting</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Coffee meetup funds disbursed each month — $50/pair</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Conference travel grants for CSHA and OTAC — students experience the profession's community</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#0F6E56"></div><div>Grad mentors receive stipends for participation + training through grad mentor development program</div></div>`
+  },
+  riseup: {
+    tier: 'Graduate · Intensive program',
+    title: 'RISE-UP intensive (overnight)',
+    color: '#534AB7',
+    cost: '~$90K/year',
+    body: `<p>A self-regulation, imposter phenomenon, and professional identity intensive for graduate students — structured as an overnight retreat that creates space unavailable in a class session or workshop. Grounded in the RISE-UP Handbook (8 chapters).</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Afternoon arrival through full next day — approximately 12–14 hours of programming</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>All food, materials, and overnight housing fully funded</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>After the intensive, student-driven check-ins continue — peer accountability, not faculty surveillance</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Project RISE-UP co-designed with Melisa Kaye (OT) — interprofessional from inception</div></div>`
+  },
+  ipconf: {
+    tier: 'Graduate · Annual convening',
+    title: 'Interprofessional conference',
+    color: '#534AB7',
+    cost: '~$150K/year',
+    body: `<p>An annual student-facing conference bringing together graduate students from SLP, OT, Social Work, Public Health, and related fields alongside community practitioners. Case-based learning is the engine — students work real cases together across disciplines.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Minimum one overnight stay — relationships require time, not just sessions</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>All housing, meals, and conference costs funded for student attendees</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Keynote practitioners are paid honoraria — expertise is compensated</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Best fit for HRSA Allied Health, IPEC grants, California Endowment funding</div></div>`
+  },
+  ccw: {
+    tier: 'Graduate · Cultural wealth layer',
+    title: 'CCW practitioner match',
+    color: '#3B6D11',
+    cost: '~$140K/year',
+    body: `<p>Graduate students are connected to clinical supervisors whose cultural and linguistic backgrounds align with their own — and with the communities they will serve. Grounded in Tara Yosso's Community Cultural Wealth framework.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Practitioners are compensated — PD funding, Convergence travel, or direct honoraria</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>This is not "diversity programming" — it is a workforce retention and quality-of-training intervention</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Cohort meetups at Convergence and OTAC create a sustained community of practice</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Strongest grant fit: SAMHSA cultural competency, HRSA minority health training, ASHA Foundation</div></div>`
+  },
+  stipend: {
+    tier: 'Graduate · Economic justice',
+    title: 'Grad economic justice stipends',
+    color: '#534AB7',
+    cost: '~$500K/year (40 students)',
+    body: `<p>The hardest thing to fund and the most necessary. Graduate students in the Bay Area face a structural impossibility: full-time clinical placements that prevent full-time work, combined with some of the highest housing costs in the country.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Housing supplement: $500–700/month per student — real money toward real rent</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Non-tuition expense grants: textbooks, transportation, technology, childcare</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Structured as fellowship income — not employment, no payroll complexity</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Best funded through private foundations (Stuart Foundation, SVCF health equity portfolio) and long-term endowment strategy</div></div>`
+  },
+  ccwtrain: {
+    tier: 'Graduate · CCW development',
+    title: 'Specialized CCW trainings',
+    color: '#3B6D11',
+    cost: 'Embedded in CCW layer (~$50K)',
+    body: `<p>Beyond clinical matching, graduate students receive structured training to recognize, name, and mobilize their own Community Cultural Wealth — language, navigational capital, familial capital, resistant capital — in their professional practice.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Yosso's six forms of CCW as curriculum, not just theory</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Community practitioners lead sessions — students learn from, not just about, their communities</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#3B6D11"></div><div>Cohort meetup at Convergence or OTAC sustains the community across the year</div></div>`
+  },
+  gradmentor: {
+    tier: 'Graduate · Mentor formation',
+    title: 'Grad mentor development',
+    color: '#534AB7',
+    cost: 'Included in UG→Grad program',
+    body: `<p>Graduate students who serve as mentors to UG juniors receive their own formation — training, ongoing support, and stipends. Mentoring is not extracted from them as a service; it is developed in them as a skill and honored as a contribution.</p>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Mentor training: active listening, navigating power differentials, imposter phenomenon literacy</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Stipend for mentoring participation: $300–500/semester</div></div>
+    <div class="detail-item"><div class="detail-dot" style="background:#534AB7"></div><div>Professional identity formation — mentoring as leadership, documented for CVs and applications</div></div>`
+  }
+};
+
+let activeNode = null;
+
+function showPanel(id) {
+  const d = details[id];
+  if (!d) return;
+
+  if (activeNode) {
+    document.getElementById('node-' + activeNode)?.classList.remove('active');
+  }
+  activeNode = id;
+  const el = document.getElementById('node-' + id);
+  if (el) el.classList.add('active');
+
+  const inner = document.getElementById('panel-inner');
+  inner.innerHTML = `
+    <div class="panel-tier" style="color:${d.color}">${d.tier}</div>
+    <h2>${d.title}</h2>
+    <div class="panel-body">${d.body}</div>
+    <div class="cost-pill">Est. cost: ${d.cost}</div>
+  `;
+
+  document.getElementById('panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  if (activeNode) {
+    document.getElementById('node-' + activeNode)?.classList.remove('active');
+    activeNode = null;
+  }
+}
+</script>
+</body>
+</html>
